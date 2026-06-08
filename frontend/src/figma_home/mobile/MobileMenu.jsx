@@ -254,13 +254,16 @@ export default function MobileMenu({
           onClick={onClose}
           data-testid="mobile-menu-login"
           data-authed={authState.isAuthed ? 'true' : 'false'}
-          className="relative flex items-center justify-center w-full text-center bg-[#162E51] text-[var(--text-primary)] uppercase rounded hover:brightness-110 transition gap-2"
+          className="relative flex items-center justify-center w-full text-center uppercase rounded hover:brightness-110 transition gap-2"
           style={{
             height: 56,
+            background: '#162E51',
+            color: '#FFFFFF',
             fontFamily: HELVETICA,
             fontSize: 14,
-            fontWeight: 500,
-            letterSpacing: '0.04em',
+            fontWeight: 600,
+            letterSpacing: '0.08em',
+            textDecoration: 'none',
           }}
         >
           {authState.isAuthed && (

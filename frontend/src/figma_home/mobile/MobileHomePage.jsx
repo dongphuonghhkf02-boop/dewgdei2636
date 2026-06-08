@@ -620,97 +620,21 @@ export default function MobileHomePage() {
         t={t}
       />
 
-      {/* ═════════ SEARCH FOR CARS FROM AMERICA AND KOREA ═════════ */}
-      <MobileSearchFromAmericaKorea t={t} />
-      {/* ═════════ END ═════════ */}
+      {/* OLD BLOCKS REMOVED (Phase 4 — mobile cleanup per user feedback):
+         • MobileSearchFromAmericaKorea (popular brands)
+         • MobileTopVehicleDeals (weekly deals w/ motorcycle filter)
+         • MobileCalculateCar (old calc card)
+         • MobileHowWeWork (old)
+         • MobileHowToBuyTurnkey (old)
+         • MobileTurnkeyServices (8 yellow cards — old design)
+         • MobileBeforeAndAfter (old carousel)
+         • MobileOurClientsSay (old Google-branded reviews)
+         Kept: MobileWeHavePerfectService, MobileWhyPayLess, Dream CTA, FAQ. */}
 
-      {/* ═════════ TOP VEHICLES DEALS — placeholder (next iteration) ═════════ */}
-      {/* The duplicate "How to buy a turnkey car / USA / Korea" block was
-         removed: its functionality is already covered by the
-         <MobileSearchFromAmericaKorea /> block above. The next block to
-         implement here is "Top vehicles deals of the week". */}
-
-      {/* ═════════ TOP VEHICLES DEALS OF THE WEEK ═════════ */}
-      <MobileTopVehicleDeals t={t} />
-
-      {/* ═════════ CALCULATE A CAR YOURSELF ═════════ */}
-      <MobileCalculateCar t={t} />
-
-      {/* ═════════ HOW WE WORK ═════════ */}
-      <MobileHowWeWork />
-
-      {/* ═════════ HOW TO BUY A TURNKEY CAR — replaces Before & After ═════════ */}
-      <MobileHowToBuyTurnkey />
-
-      {/* ═════════ WE HAVE PERFECT SERVICE — replaces former Reviews block ═════════ */}
+      {/* ═════════ WE HAVE PERFECT SERVICE ═════════ */}
       <MobileWeHavePerfectService />
 
-      {/* ═════════ TURNKEY SERVICES — 8 yellow cards ═════════
-           Per Figma DevMode (Frame 1707479342, 331 × 1142):
-             • 8 cards, all 331 wide
-             • Card heights: 151, 136, 153, 134, 117, 117, 134, 151 (Σ=1093 + 7×7=49 ⇒ 1142)
-             • Inter-card gap: 7 px
-             • Card padding (inner): 24 top, 24 bottom, 10 left, 10 right
-             • Side margin from screen edge: 16 / 16 (same as other sections)
-             • Card text: /N + TITLE on top row, body text below
-             • Number "/N" — H Medium 24
-             • Title — H Medium 16, uppercase
-             • Body — H Regular 14
-             • Colours: black text on #FEAE00 (yellow) cards, black gaps between cards
-       ═════════════════════════════════ */}
-      <MobileTurnkeyServices />
-
-      {/* ═════════ BEFORE AND AFTER — horizontal-scroll carousel ═════════
-           Per Figma mobile mock:
-             • Title          "BEFORE AND AFTER"       — H Bold 24, #FEAE00
-             • Subtitle       "OUR CLIENTS RECEIVE"    — H Medium 16, #FEAE00 (line 1)
-                              "THE BEST SERVICE"       — H Medium 16, #FFFFFF (line 2)
-             • Card           328 × 317, side margins 16/16
-             • /before        H Medium 12, white,    inset-left 62.5 inside card
-             • /after         H Medium 12, #FEAE00,  inset-right 61.5 inside card
-             • Photos         150 × 144 each, side-by-side
-             • BMV / model    H Bold 16,    white
-             • Info rows      H Regular 12, gray label · white value · price #FEAE00
-             • Pagination     ← 01/10 →   block side insets 116 / 115
-       ═════════════════════════════════════════════════════════════════ */}
-      <MobileBeforeAndAfter
-        items={siteInfo?.before_after?.items}
-        activeIdx={beforeAfterIdx}
-        setActiveIdx={setBeforeAfterIdx}
-        t={t}
-      />
-
-      {/* ═════════ OUR CLIENTS SAY — reviews carousel ═════════
-           Per Figma mobile mock (361 × 815):
-             • Title  "OUR CLIENTS SAY"           — H Bold   24, #FEAE00, centered (76 px side insets, top 73)
-             • Subtitle line 1 "SATISFIED CLIENTS"— H Medium 16, #FEAE00, centered
-             • Subtitle line 2 "ARE OUR PRIORITY" — H Medium 16, #FFFFFF, centered
-             • Google row (logo left @ 17, rating right @ 17):
-                 — Google logo
-                 — "4.9"                           H Bold   14, #FFFFFF
-                 — 5 yellow stars                  block 80 × 16
-                 — "31 Google reviews"             H Medium 12, #FFFFFF, underline
-             • Heading "What customers say…"      — H Bold   24, #FFFFFF, left @ 17
-             • Card (review)                       — 330 × 324, side insets 16
-                 — Avatar                          40 × 40
-                 — Name                            H Bold   24, #FEAE00
-                 — Avatar ↔ name gap               27 px
-                 — Body text                       H Regular 16, #FFFFFF
-             • Pagination                          identical to Before/After block
-       ═════════════════════════════════════════════════════════════════════ */}
-      <MobileOurClientsSay
-        reviews={reviews}
-        googleRating={googleRating}
-        googleReviewsCount={googleReviewsCount}
-        activeIdx={reviewIdx}
-        setActiveIdx={setReviewIdx}
-        t={t}
-      />
-
-      {/* ═════════ WHY YOU PAY LESS — AND GET MORE (Mobile V3) ═════════
-           Editorial cream section with UVP centerpiece + 4 pull-quote
-           advantages (5-step inspection lives in "How we deliver" above).
-       ═════════════════════════════════════════════════════════════════ */}
+      {/* ═════════ WHY YOU PAY LESS — AND GET MORE ═════════ */}
       <MobileWhyPayLess />
 
       {/* ═════════ DREAM CAR CTA (Mobile V3) ═════════

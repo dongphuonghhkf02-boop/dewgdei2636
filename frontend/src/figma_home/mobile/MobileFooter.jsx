@@ -126,8 +126,8 @@ export default function MobileFooter({ lang: langProp }) {
         width: '100%',
         maxWidth: '100vw',
         boxSizing: 'border-box',
-        background: 'var(--bg-elevated, #FFF7EC)',
-        color: 'var(--text-primary, #17202A)',
+        background: '#FFF7EC',
+        color: '#17202A',
         fontFamily: "'Mazzard', 'Mazzard H', system-ui, -apple-system, sans-serif",
         overflow: 'hidden',
         borderTop: '1px solid rgba(22, 46, 81, 0.08)',
@@ -148,7 +148,7 @@ export default function MobileFooter({ lang: langProp }) {
           maxWidth: 280,
           fontSize: 13,
           lineHeight: '18px',
-          color: 'var(--text-secondary, #4a5a73)',
+          color: '#4a5a73',
           fontWeight: 400,
         }}>
           {langKey === 'ru'
@@ -166,8 +166,8 @@ export default function MobileFooter({ lang: langProp }) {
           style={{
             width: '100%',
             minHeight: 52,
-            background: 'var(--accent-brand, #feae00)',
-            color: '#0c1d3d',
+            background: '#FEAE00',
+            color: '#0F1729',
             border: 'none',
             borderRadius: 8,
             padding: '14px 20px',
@@ -175,12 +175,13 @@ export default function MobileFooter({ lang: langProp }) {
             alignItems: 'center',
             justifyContent: 'center',
             gap: 8,
-            fontWeight: 700,
+            fontWeight: 800,
             fontSize: 13,
             letterSpacing: '0.12em',
             textTransform: 'uppercase',
             cursor: 'pointer',
             transition: 'transform 150ms ease, filter 150ms ease',
+            boxShadow: '0 10px 28px rgba(254, 174, 0, 0.32)',
           }}
         >
           {langKey === 'ru' ? 'Связаться с нами' : 'Get in touch'}
@@ -194,7 +195,7 @@ export default function MobileFooter({ lang: langProp }) {
         <div data-testid="footer-phone-block">
           <div style={{
             fontSize: 11, fontWeight: 600, letterSpacing: '0.14em',
-            textTransform: 'uppercase', color: 'var(--text-muted, #7a8699)',
+            textTransform: 'uppercase', color: '#7a8699',
             marginBottom: 8,
           }}>
             {langKey === 'ru' ? 'Телефон' : 'Phone'}
@@ -209,7 +210,7 @@ export default function MobileFooter({ lang: langProp }) {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 8,
-                  color: 'var(--accent-brand-dark, #162E51)',
+                  color: '#162E51',
                   fontWeight: 700,
                   fontSize: 16,
                   lineHeight: '20px',
@@ -227,7 +228,7 @@ export default function MobileFooter({ lang: langProp }) {
         <div data-testid="footer-address-block">
           <div style={{
             fontSize: 11, fontWeight: 600, letterSpacing: '0.14em',
-            textTransform: 'uppercase', color: 'var(--text-muted, #7a8699)',
+            textTransform: 'uppercase', color: '#7a8699',
             marginBottom: 8,
           }}>
             {langKey === 'ru' ? 'Адрес' : 'Address'}
@@ -242,11 +243,11 @@ export default function MobileFooter({ lang: langProp }) {
                   gap: 8,
                   fontSize: 14,
                   lineHeight: '20px',
-                  color: 'var(--text-primary, #17202A)',
+                  color: '#17202A',
                   fontWeight: 500,
                 }}
               >
-                <MapPin size={14} strokeWidth={2.2} style={{ marginTop: 3, flexShrink: 0, color: 'var(--accent-brand, #feae00)' }} />
+                <MapPin size={14} strokeWidth={2.2} style={{ marginTop: 3, flexShrink: 0, color: '#FEAE00' }} />
                 <span>{a}</span>
               </div>
             ))}
@@ -256,13 +257,13 @@ export default function MobileFooter({ lang: langProp }) {
         {/* Working hours + reg address — small muted lines */}
         <div
           data-testid="footer-working-hours"
-          style={{ fontSize: 12, lineHeight: '18px', color: 'var(--text-muted, #7a8699)' }}
+          style={{ fontSize: 12, lineHeight: '18px', color: '#7a8699' }}
         >
           {langKey === 'ru' ? 'Режим работы:' : 'Availability:'} {workingHours}
         </div>
         <div
           data-testid="footer-registration-address"
-          style={{ fontSize: 12, lineHeight: '18px', color: 'var(--text-muted, #7a8699)' }}
+          style={{ fontSize: 12, lineHeight: '18px', color: '#7a8699' }}
         >
           {langKey === 'ru' ? 'Адрес регистрации:' : 'Registration address:'} {regAddress}
         </div>
@@ -283,7 +284,7 @@ export default function MobileFooter({ lang: langProp }) {
             borderRadius: 10,
             background: 'rgba(22, 46, 81, 0.06)',
             border: '1px solid rgba(22, 46, 81, 0.12)',
-            color: 'var(--text-primary, #17202A)',
+            color: '#17202A',
             textDecoration: 'none',
           }}
         >
@@ -295,7 +296,7 @@ export default function MobileFooter({ lang: langProp }) {
               justifyContent: 'center',
               width: 38, height: 38,
               borderRadius: 999,
-              background: 'var(--accent-brand, #feae00)',
+              background: '#FEAE00',
               color: '#0c1d3d',
               flexShrink: 0,
             }}
@@ -303,10 +304,10 @@ export default function MobileFooter({ lang: langProp }) {
             <Send size={18} strokeWidth={2.4} />
           </span>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-            <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-muted, #7a8699)' }}>
+            <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#7a8699' }}>
               Telegram
             </span>
-            <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--accent-brand-dark, #162E51)' }}>
+            <span style={{ fontSize: 14, fontWeight: 600, color: '#162E51' }}>
               {telegramLabel}
             </span>
           </div>
@@ -318,7 +319,7 @@ export default function MobileFooter({ lang: langProp }) {
         <div data-testid="footer-social-media">
           <div style={{
             fontSize: 11, fontWeight: 600, letterSpacing: '0.14em',
-            textTransform: 'uppercase', color: 'var(--text-muted, #7a8699)',
+            textTransform: 'uppercase', color: '#7a8699',
             marginBottom: 12,
           }}>
             {langKey === 'ru' ? 'Социальные сети' : 'Social media'}
@@ -382,7 +383,7 @@ export default function MobileFooter({ lang: langProp }) {
                   fontSize: 13,
                   letterSpacing: '0.04em',
                   textTransform: 'uppercase',
-                  color: 'var(--text-primary, #17202A)',
+                  color: '#17202A',
                   textDecoration: 'none',
                 }}
               >
@@ -424,7 +425,7 @@ export default function MobileFooter({ lang: langProp }) {
               fontSize: 11,
               letterSpacing: '0.06em',
               textTransform: 'uppercase',
-              color: 'var(--text-muted, #7a8699)',
+              color: '#7a8699',
               whiteSpace: 'nowrap',
             }}
           >
@@ -443,7 +444,7 @@ export default function MobileFooter({ lang: langProp }) {
           justifyContent: 'space-between',
           gap: 8,
           fontSize: 10,
-          color: 'var(--text-muted, #7a8699)',
+          color: '#7a8699',
           letterSpacing: '0.04em',
         }}
       >
@@ -461,7 +462,7 @@ export default function MobileFooter({ lang: langProp }) {
           flexDirection: 'column',
           alignItems: 'center',
           gap: 4,
-          color: 'var(--text-muted, #7a8699)',
+          color: '#7a8699',
         }}
       >
         <span style={{ fontSize: 11, letterSpacing: '0.04em' }}>
@@ -474,7 +475,7 @@ export default function MobileFooter({ lang: langProp }) {
           data-testid="footer-credit-design"
           style={{
             fontSize: 10,
-            color: 'var(--text-muted, #7a8699)',
+            color: '#7a8699',
             textDecoration: 'none',
             letterSpacing: '0.04em',
           }}
