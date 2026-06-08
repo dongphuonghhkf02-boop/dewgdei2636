@@ -1,26 +1,28 @@
 /**
- * MobileFooter — pixel-accurate Figma "Mobile Footer" frame (360 × 1219).
+ * MobileFooter — UNIFIED public-site footer for the ≤ 768 px viewport.
  *
- * Extracted verbatim from `MobileHomePage.jsx` so the EXACT same footer is
- * rendered on every public mobile route (catalog, blog, single-car, calc,
- * about, contacts, …).  Logic is intentionally duplicated 1:1 from the
- * homepage; this is the single source of truth going forward.
+ * Rebuilt 2026-06 to match the new DM Auto cream/navy/amber design system
+ * (see desktop Footer1).  No more pixel-positioned 1219-px black slab —
+ * this is a flowing, responsive layout that ships from `/` to /calculator,
+ * /contacts, /about, /blog, single-car, search, etc.
  *
- * Dynamic data is hydrated from `GET /api/site-info`:
- *   • header.phones                        → top phone numbers
- *   • footer.contacts.addresses            → address block
- *   • footer.contacts.working_hours        → "Working hours: …"
- *   • footer.contacts.registration_address → "Registration address: …"
- *   • footer.viber_community.{url,label*}  → "Join our group …" + Viber icon
- *   • footer.socials.{instagram,facebook,telegram}.url → social icons
+ * Dynamic data sourced from `GET /api/site-info` (same payload the desktop
+ * Footer1 consumes):
+ *   • header.phones / footer.contacts.phones      → call buttons
+ *   • footer.contacts.addresses(_lang)            → address block
+ *   • footer.contacts.working_hours(_lang)        → availability line
+ *   • footer.contacts.registration_address(_lang) → legal address
+ *   • footer.socials.telegram.{url,label*}        → Telegram channel CTA
+ *   • footer.socials.{instagram,facebook,whatsapp,avito}.url → social row
  *
- * Modals are reused from the SAME providers as the desktop footer:
- *   • useGetInTouch  → "Get in touch" button
- *   • usePolicyModal → CONDITIONS / PRIVACY POLICY / COOKIES legal row
+ * Modals reused from shared providers:
+ *   • useGetInTouch  → "Get in touch" button (primary CTA)
+ *   • usePolicyModal → CONDITIONS / PRIVACY / COOKIES
  */
 
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
+import { Phone, MapPin, ArrowUpRight, Send } from 'lucide-react';
 import { useGetInTouch } from '../../components/public/GetInTouchModal';
 import { usePolicyModal } from '../../components/public/PolicyModal';
 import { useLang } from '../../i18n';
@@ -33,17 +35,15 @@ const FALLBACK_ADDRESSES_EN = [
   'Belarus, Minsk — by appointment',
   'Russia, Moscow — by appointment',
 ];
-const FALLBACK_ADDRESSES_BG = [
+const FALLBACK_ADDRESSES_RU = [
   'Беларусь, Минск — по записи',
   'Россия, Москва — по записи',
 ];
 
-/* Minimal `fmtLang` helper — identical to the homepage’s logic.  Accepts a
- * string OR an object with `{ en, bg }` and returns the requested locale. */
 function fmtLang(value, langKey) {
   if (!value) return '';
   if (typeof value === 'string') return value;
-  if (typeof value === 'object') return value[langKey] || value.en || value.bg || '';
+  if (typeof value === 'object') return value[langKey] || value.en || value.ru || '';
   return String(value);
 }
 
@@ -63,49 +63,33 @@ export default function MobileFooter({ lang: langProp }) {
     return () => { cancelled = true; };
   }, []);
 
-  const langKey   = (lang || 'en').toLowerCase().startsWith('ru') ? 'ru' : 'en';
-  const phones    = siteInfo?.header?.phones || siteInfo?.footer?.contacts?.phones || FALLBACK_PHONES;
-  // Address localization priority:
-  //   1) admin-set localized list (addresses_bg / addresses_en)
-  //   2) for BG: canonical BG translation (admin must set addresses_bg to override)
-  //   3) for EN: plain admin-set list, otherwise EN fallback
-  // This avoids showing English-only addresses to a BG visitor when the admin
-  // hasn't populated `addresses_bg` yet.
+  const langKey = (lang || 'en').toLowerCase().startsWith('ru') ? 'ru' : 'en';
+  const phones = siteInfo?.header?.phones || siteInfo?.footer?.contacts?.phones || FALLBACK_PHONES;
+
   const contactsBlk = siteInfo?.footer?.contacts || {};
   const langAddrs = contactsBlk[`addresses_${langKey}`];
   let addresses;
   if (Array.isArray(langAddrs) && langAddrs.length > 0) {
     addresses = langAddrs;
   } else if (langKey === 'ru') {
-    addresses = FALLBACK_ADDRESSES_BG;
+    addresses = FALLBACK_ADDRESSES_RU;
   } else {
     const plain = contactsBlk.addresses;
     addresses = Array.isArray(plain) && plain.length > 0 ? plain : FALLBACK_ADDRESSES_EN;
   }
-  const socials   = siteInfo?.footer?.socials || {};
-  const viberCommunity = siteInfo?.footer?.viber_community || {};
-  // Dec 2026: Viber retired → Telegram primary. Channel URL falls back to
-  // socials.telegram.url, then SOCIAL_DEFAULTS, so legacy admin payloads
-  // pointing at viber_community.url still serve the Telegram CTA gracefully.
+
+  const socials = siteInfo?.footer?.socials || {};
   const telegramSocial = socials?.telegram || {};
   const telegramUrl =
     telegramSocial.url ||
-    viberCommunity?.url ||
+    siteInfo?.footer?.viber_community?.url ||
     SOCIAL_DEFAULTS.telegram.url;
-  // Localized label:
-  //   1) admin-set socials.telegram.label_{lang}
-  //   2) i18n string
-  //   3) sensible default
-  const adminTelegramLabel = langKey === 'ru'
+  const adminTgLabel = langKey === 'ru'
     ? (telegramSocial.label_ru || telegramSocial.label_en)
     : (telegramSocial.label_en || telegramSocial.label_ru);
-  const telegramLabel = adminTelegramLabel
-    || t('mobileFooterJoinGroup')
-    || (langKey === 'ru'
-      ? 'Подпишитесь на Telegram-канал и пишите команде'
-      : 'Join our Telegram channel and chat with the team');
+  const telegramLabel = adminTgLabel
+    || (langKey === 'ru' ? 'Подпишитесь на Telegram-канал' : 'Join our Telegram channel');
 
-  // Helper: pick admin URL or fallback to SOCIAL_DEFAULTS.
   const resolvedSocialUrl = (k) => {
     const raw = socials?.[k];
     if (raw && typeof raw === 'object' && raw.enabled === false) return '';
@@ -114,190 +98,317 @@ export default function MobileFooter({ lang: langProp }) {
     return SOCIAL_DEFAULTS[k]?.url || '';
   };
 
+  const workingHours = (() => {
+    const localized = contactsBlk?.[`working_hours_${langKey}`];
+    if (localized) return localized;
+    return langKey === 'ru' ? 'Пн – Вс · 24/7' : 'Mon – Sun · 24/7';
+  })();
+
+  const regAddress = (() => {
+    const localized = contactsBlk?.[`registration_address_${langKey}`];
+    if (localized) return localized;
+    if (langKey === 'ru') return 'Беларусь / Россия — по записи';
+    return contactsBlk?.registration_address || 'Belarus / Russia — by appointment';
+  })();
+
+  const navItems = [
+    { tKey: 'crumbCalculator', fallback: langKey === 'ru' ? 'Калькулятор' : 'Calculator', href: '/calculator' },
+    { tKey: 'crumbAbout',      fallback: langKey === 'ru' ? 'О нас' : 'About us',         href: '/about' },
+    { tKey: 'crumbContacts',   fallback: langKey === 'ru' ? 'Контакты' : 'Contacts',       href: '/contacts' },
+    { tKey: 'crumbBlog',       fallback: langKey === 'ru' ? 'Блог' : 'Blog',               href: '/blog' },
+  ];
+
   return (
     <footer
       data-testid="mobile-footer"
       style={{
         position: 'relative',
         width: '100%',
-        height: 1219,
-        background: '#000',
-        color: '#17202A',
+        maxWidth: '100vw',
+        boxSizing: 'border-box',
+        background: 'var(--bg-elevated, #FFF7EC)',
+        color: 'var(--text-primary, #17202A)',
         fontFamily: "'Mazzard', 'Mazzard H', system-ui, -apple-system, sans-serif",
         overflow: 'hidden',
+        borderTop: '1px solid rgba(22, 46, 81, 0.08)',
       }}
     >
-      {/* 1 — LOGO DM Auto */}
-      <img
-        src="/figma/BiBi-logo-02-1.svg"
-        alt="DM Auto"
-        data-testid="footer-logo"
-        style={{ position: 'absolute', left: 16, top: 53, width: 133, height: 46, objectFit: 'contain' }}
-      />
+      {/* ─── Top: Logo + tagline ─────────────────────────────────────── */}
+      <div style={{ padding: '32px 20px 8px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 10 }}>
+        <a href="/" aria-label="DM Auto" style={{ display: 'inline-flex' }}>
+          <img
+            src="/figma/dm-auto-logo.png"
+            alt="DM Auto"
+            data-testid="footer-logo"
+            style={{ height: 38, width: 'auto', objectFit: 'contain', display: 'block' }}
+          />
+        </a>
+        <p style={{
+          margin: 0,
+          maxWidth: 280,
+          fontSize: 13,
+          lineHeight: '18px',
+          color: 'var(--text-secondary, #4a5a73)',
+          fontWeight: 400,
+        }}>
+          {langKey === 'ru'
+            ? 'Подбор и доставка авто из Европы — под ключ.'
+            : 'Sourcing and turnkey delivery of European cars.'}
+        </p>
+      </div>
 
-      {/* 2 — PHONE NUMBER block */}
-      <div data-testid="footer-phone-block" style={{ position: 'absolute', top: 141, left: 0, right: 0, textAlign: 'center' }}>
-        <div style={{ fontWeight: 500, fontSize: 12, lineHeight: '14px', color: '#17202A', letterSpacing: 0 }}>
-          {t('mobileFooterPhone') || 'Phone number:'}
+      {/* ─── CTA block — Get in touch ────────────────────────────────── */}
+      <div style={{ padding: '12px 20px 4px' }}>
+        <button
+          type="button"
+          data-testid="footer-get-in-touch"
+          onClick={() => openGetInTouch({ source: 'mobile-footer' })}
+          style={{
+            width: '100%',
+            minHeight: 52,
+            background: 'var(--accent-brand, #feae00)',
+            color: '#0c1d3d',
+            border: 'none',
+            borderRadius: 8,
+            padding: '14px 20px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            fontWeight: 700,
+            fontSize: 13,
+            letterSpacing: '0.12em',
+            textTransform: 'uppercase',
+            cursor: 'pointer',
+            transition: 'transform 150ms ease, filter 150ms ease',
+          }}
+        >
+          {langKey === 'ru' ? 'Связаться с нами' : 'Get in touch'}
+          <ArrowUpRight size={16} strokeWidth={2.4} />
+        </button>
+      </div>
+
+      {/* ─── Contacts block ──────────────────────────────────────────── */}
+      <div style={{ padding: '20px 20px 8px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {/* Phones */}
+        <div data-testid="footer-phone-block">
+          <div style={{
+            fontSize: 11, fontWeight: 600, letterSpacing: '0.14em',
+            textTransform: 'uppercase', color: 'var(--text-muted, #7a8699)',
+            marginBottom: 8,
+          }}>
+            {langKey === 'ru' ? 'Телефон' : 'Phone'}
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            {phones.map((p, i) => (
+              <a
+                key={i}
+                href={`tel:${p.replace(/\s+/g, '')}`}
+                data-testid={`footer-phone-${i}`}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  color: 'var(--accent-brand-dark, #162E51)',
+                  fontWeight: 700,
+                  fontSize: 16,
+                  lineHeight: '20px',
+                  textDecoration: 'none',
+                }}
+              >
+                <Phone size={14} strokeWidth={2.2} />
+                {p}
+              </a>
+            ))}
+          </div>
         </div>
-        <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {phones.map((p, i) => (
-            <a
-              key={i}
-              href={`tel:${p.replace(/\s+/g, '')}`}
-              data-testid={`footer-phone-${i}`}
-              style={{ fontWeight: 500, fontSize: 18, lineHeight: '22px', color: '#162E51', textDecoration: 'none' }}
-            >
-              {p}
-            </a>
-          ))}
+
+        {/* Address */}
+        <div data-testid="footer-address-block">
+          <div style={{
+            fontSize: 11, fontWeight: 600, letterSpacing: '0.14em',
+            textTransform: 'uppercase', color: 'var(--text-muted, #7a8699)',
+            marginBottom: 8,
+          }}>
+            {langKey === 'ru' ? 'Адрес' : 'Address'}
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            {addresses.map((a, i) => (
+              <div
+                key={i}
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: 8,
+                  fontSize: 14,
+                  lineHeight: '20px',
+                  color: 'var(--text-primary, #17202A)',
+                  fontWeight: 500,
+                }}
+              >
+                <MapPin size={14} strokeWidth={2.2} style={{ marginTop: 3, flexShrink: 0, color: 'var(--accent-brand, #feae00)' }} />
+                <span>{a}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Working hours + reg address — small muted lines */}
+        <div
+          data-testid="footer-working-hours"
+          style={{ fontSize: 12, lineHeight: '18px', color: 'var(--text-muted, #7a8699)' }}
+        >
+          {langKey === 'ru' ? 'Режим работы:' : 'Availability:'} {workingHours}
+        </div>
+        <div
+          data-testid="footer-registration-address"
+          style={{ fontSize: 12, lineHeight: '18px', color: 'var(--text-muted, #7a8699)' }}
+        >
+          {langKey === 'ru' ? 'Адрес регистрации:' : 'Registration address:'} {regAddress}
         </div>
       </div>
 
-      {/* 3 — GET IN TOUCH (outline yellow button) */}
-      <button
-        type="button"
-        data-testid="footer-get-in-touch"
-        onClick={() => openGetInTouch()}
-        style={{
-          position: 'absolute', top: 267, left: 16, right: 16, width: 'auto', height: 45,
-          background: 'transparent', color: '#162E51', border: '1px solid #162E51',
-          borderRadius: 4, padding: '10px 32px', boxSizing: 'border-box',
-          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-          fontFamily: "'Mazzard', 'Mazzard H', system-ui, -apple-system, sans-serif",
-          fontWeight: 500, fontSize: 14, lineHeight: '17px', letterSpacing: '0.02em',
-          cursor: 'pointer', transition: 'background 150ms ease, color 150ms ease',
-        }}
-        onMouseEnter={(e) => { e.currentTarget.style.background = '#162E51'; e.currentTarget.style.color = '#FFFFFF'; }}
-        onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#162E51'; }}
-      >
-        {t('mobileFooterGetInTouch') || 'Get in touch'}
-      </button>
-
-      {/* 4 — ADDRESS */}
-      <div data-testid="footer-address-block" style={{ position: 'absolute', top: 386.6, left: 16, right: 16 }}>
-        <div style={{ fontWeight: 500, fontSize: 12, lineHeight: '14px', color: '#17202A' }}>{t('mobileFooterAddress') || 'Address:'}</div>
-        <div style={{ marginTop: 16, fontWeight: 500, fontSize: 18, lineHeight: '24px', color: '#162E51' }}>
-          {addresses.map((a, i) => (
-            <div key={i} style={{ marginTop: i === 0 ? 0 : 8 }}>{a}</div>
-          ))}
-        </div>
-      </div>
-
-      {/* 5 — WORKING HOURS */}
-      <div
-        data-testid="footer-working-hours"
-        style={{ position: 'absolute', top: 514.6, left: 16, right: 16, fontWeight: 500, fontSize: 14, lineHeight: '18px', color: '#949494' }}
-      >
-        ( {t('mobileFooterWorkingHours') || 'Availability'}: {(() => {
-          // 24 / 7 policy — bypass admin `working_hours` override; only
-          // explicit per-language `working_hours_<lang>` key wins.
-          const localized = siteInfo?.footer?.contacts?.[`working_hours_${langKey}`];
-          if (localized) return localized;
-          return langKey === 'ru' ? 'Пн – Вс · 24/7' : 'Mon – Sun · 24/7';
-        })()} )
-      </div>
-
-      {/* 5b — REGISTRATION ADDRESS */}
-      <div
-        data-testid="footer-registration-address"
-        style={{ position: 'absolute', top: 542.6, left: 16, right: 16, fontWeight: 500, fontSize: 14, lineHeight: '18px', color: '#949494' }}
-      >
-        <div>{t('mobileFooterRegAddress') || 'Registration address:'}</div>
-        <div>
-          {(() => {
-            const localized = siteInfo?.footer?.contacts?.[`registration_address_${langKey}`];
-            if (localized) return localized;
-            if (langKey === 'ru') return 'Беларусь / Россия — по записи';
-            return siteInfo?.footer?.contacts?.registration_address
-              || 'Belarus / Russia — by appointment';
-          })()}
-        </div>
-      </div>
-
-      {/* 6 — DIVIDER */}
-      <div aria-hidden style={{ position: 'absolute', left: 16, right: 16, top: 627.6, height: 1, background: '#3a3a38' }} />
-
-      {/* 7a — JOIN TELEGRAM CHANNEL (replaces Viber community) */}
-      <div
-        data-testid="footer-join-our-group"
-        style={{ position: 'absolute', top: 652.6, left: 16, maxWidth: 196, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start' }}
-      >
-        <span style={{ fontWeight: 500, fontSize: 12, lineHeight: '15px', color: '#17202A', letterSpacing: 0 }}>
-          {telegramLabel}
-        </span>
+      {/* ─── Telegram channel ────────────────────────────────────────── */}
+      <div style={{ padding: '8px 20px 20px' }}>
         <a
           href={telegramUrl}
           target="_blank"
           rel="noreferrer noopener"
-          aria-label="Telegram channel"
           data-testid="footer-telegram-community-link"
-          style={{ display: 'inline-flex' }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            padding: '12px 16px',
+            borderRadius: 10,
+            background: 'rgba(22, 46, 81, 0.06)',
+            border: '1px solid rgba(22, 46, 81, 0.12)',
+            color: 'var(--text-primary, #17202A)',
+            textDecoration: 'none',
+          }}
         >
-          <img src="/figma/ic-round-telegram.svg" alt="" width={42} height={42} style={{ display: 'block' }} />
+          <span
+            aria-hidden="true"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 38, height: 38,
+              borderRadius: 999,
+              background: 'var(--accent-brand, #feae00)',
+              color: '#0c1d3d',
+              flexShrink: 0,
+            }}
+          >
+            <Send size={18} strokeWidth={2.4} />
+          </span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+            <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-muted, #7a8699)' }}>
+              Telegram
+            </span>
+            <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--accent-brand-dark, #162E51)' }}>
+              {telegramLabel}
+            </span>
+          </div>
         </a>
       </div>
 
-      {/* 7b — SOCIAL MEDIA */}
-      <div
-        data-testid="footer-social-media"
-        style={{ position: 'absolute', top: 652.6, right: 16, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}
-      >
-        <span style={{ fontWeight: 500, fontSize: 12, lineHeight: '14px', color: '#17202A', letterSpacing: 0 }}>
-          {t('mobileFooterSocialMedia') || 'Social media:'}
-        </span>
-        <div style={{ marginTop: 32, display: 'flex', alignItems: 'center', gap: 18 }}>
-          <a href={resolvedSocialUrl('instagram')} target="_blank" rel="noreferrer noopener" aria-label="Instagram" data-testid="footer-social-instagram" style={{ display: 'inline-flex' }}>
-            <img src="/figma/ri-instagram-line.svg" alt="" width={28} height={28} style={{ display: 'block' }} />
-          </a>
-          <a href={resolvedSocialUrl('facebook')} target="_blank" rel="noreferrer noopener" aria-label="Facebook" data-testid="footer-social-facebook" style={{ display: 'inline-flex' }}>
-            <img src="/figma/ic-twotone-facebook.svg" alt="" width={28} height={28} style={{ display: 'block' }} />
-          </a>
-          <a href={resolvedSocialUrl('whatsapp')} target="_blank" rel="noreferrer noopener" aria-label="WhatsApp" data-testid="footer-social-whatsapp" style={{ display: 'inline-flex' }}>
-            <img src="/figma/ic-whatsapp.svg" alt="" width={28} height={28} style={{ display: 'block' }} />
-          </a>
-          <a href={resolvedSocialUrl('avito')} target="_blank" rel="noreferrer noopener" aria-label="Avito" data-testid="footer-social-avito" style={{ display: 'inline-flex' }}>
-            <img src="/figma/ic-avito.svg" alt="" width={28} height={28} style={{ display: 'block' }} />
-          </a>
+      {/* ─── Socials row + nav ───────────────────────────────────────── */}
+      <div style={{ padding: '0 20px 16px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div data-testid="footer-social-media">
+          <div style={{
+            fontSize: 11, fontWeight: 600, letterSpacing: '0.14em',
+            textTransform: 'uppercase', color: 'var(--text-muted, #7a8699)',
+            marginBottom: 12,
+          }}>
+            {langKey === 'ru' ? 'Социальные сети' : 'Social media'}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+            {['instagram', 'facebook', 'whatsapp', 'avito'].map((key) => {
+              const url = resolvedSocialUrl(key);
+              if (!url) return null;
+              const iconSrc = `/figma/${{
+                instagram: 'ri-instagram-line.svg',
+                facebook: 'ic-twotone-facebook.svg',
+                whatsapp: 'ic-whatsapp.svg',
+                avito: 'ic-avito.svg',
+              }[key]}`;
+              return (
+                <a
+                  key={key}
+                  href={url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  aria-label={key}
+                  data-testid={`footer-social-${key}`}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: 40, height: 40,
+                    borderRadius: 999,
+                    background: 'rgba(22, 46, 81, 0.06)',
+                    border: '1px solid rgba(22, 46, 81, 0.12)',
+                    transition: 'transform 150ms ease, background 150ms ease',
+                  }}
+                >
+                  <img src={iconSrc} alt="" width={20} height={20} style={{ display: 'block' }} />
+                </a>
+              );
+            })}
+          </div>
         </div>
+
+        {/* Nav links */}
+        <nav
+          data-testid="footer-nav"
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '10px 24px',
+            paddingTop: 16,
+            borderTop: '1px solid rgba(22, 46, 81, 0.08)',
+          }}
+        >
+          {navItems.map((it) => {
+            const label = t(it.tKey) || it.fallback;
+            return (
+              <a
+                key={it.fallback}
+                href={it.href}
+                data-testid={`footer-nav-${it.fallback.toLowerCase().replace(/\s+/g, '-')}`}
+                style={{
+                  fontWeight: 600,
+                  fontSize: 13,
+                  letterSpacing: '0.04em',
+                  textTransform: 'uppercase',
+                  color: 'var(--text-primary, #17202A)',
+                  textDecoration: 'none',
+                }}
+              >
+                {label}
+              </a>
+            );
+          })}
+        </nav>
       </div>
 
-      {/* 8 — NAV */}
-      <nav
-        data-testid="footer-nav"
-        style={{ position: 'absolute', top: 792.6, left: 41, right: 41, display: 'flex', flexDirection: 'column', gap: 24, alignItems: 'center' }}
-      >
-        {[
-          // 2026-06 pivot: catalog removed from mobile footer nav.
-          { tKey: 'crumbCalculator', fallback: 'CALCULATOR', href: '/calculator' },
-          { tKey: 'crumbAbout',      fallback: 'ABOUT US',   href: '/about' },
-          { tKey: 'crumbBlog',       fallback: 'BLOG',       href: '/blog' },
-        ].map((it) => {
-          const label = t(it.tKey) || it.fallback;
-          return (
-            <a
-              key={it.fallback}
-              href={it.href}
-              data-testid={`footer-nav-${it.fallback.toLowerCase().replace(' ', '-')}`}
-              style={{ fontWeight: 400, fontSize: 16, lineHeight: '20px', letterSpacing: '0.04em', color: '#17202A', textDecoration: 'none', transition: 'color 150ms ease' }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = '#162E51'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = '#FFFFFF'; }}
-            >
-              {label}
-            </a>
-          );
-        })}
-      </nav>
-
-      {/* 9 — LEGAL ROW */}
+      {/* ─── Legal row ───────────────────────────────────────────────── */}
       <div
         data-testid="footer-legal-row"
-        style={{ position: 'absolute', top: 1006.48, left: 16, right: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+        style={{
+          padding: '16px 20px 12px',
+          borderTop: '1px solid rgba(22, 46, 81, 0.08)',
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          gap: 12,
+        }}
       >
         {[
-          { fallback: 'CONDITIONS',     tKey: 'mobileFooterConditions', key: 'conditions' },
-          { fallback: 'PRIVACY POLICY', tKey: 'mobileFooterPrivacy',    key: 'privacy'    },
-          { fallback: 'COOKIES',        tKey: 'mobileFooterCookies',    key: 'cookies'    },
+          { fallback: langKey === 'ru' ? 'Условия' : 'Conditions',         tKey: 'mobileFooterConditions', key: 'conditions' },
+          { fallback: langKey === 'ru' ? 'Конфиденциальность' : 'Privacy', tKey: 'mobileFooterPrivacy',    key: 'privacy'    },
+          { fallback: langKey === 'ru' ? 'Cookies' : 'Cookies',            tKey: 'mobileFooterCookies',    key: 'cookies'    },
         ].map((it) => (
           <button
             key={it.key}
@@ -305,26 +416,35 @@ export default function MobileFooter({ lang: langProp }) {
             data-testid={`footer-policy-${it.key}`}
             onClick={() => openPolicy(it.key)}
             style={{
-              background: 'transparent', border: 'none', padding: 0, margin: 0, cursor: 'pointer',
-              fontFamily: "'Mazzard', 'Mazzard H', system-ui, -apple-system, sans-serif",
-              fontWeight: 500, fontSize: 12, lineHeight: '14px', letterSpacing: '0.04em',
-              color: '#17202A', textDecoration: 'none', whiteSpace: 'nowrap', transition: 'color 150ms ease',
+              background: 'transparent',
+              border: 'none',
+              padding: 0,
+              cursor: 'pointer',
+              fontWeight: 500,
+              fontSize: 11,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: 'var(--text-muted, #7a8699)',
+              whiteSpace: 'nowrap',
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = '#162E51'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = '#FFFFFF'; }}
           >
             {t(it.tKey) || it.fallback}
           </button>
         ))}
       </div>
 
-      {/* 10 — VAT / ID / COMPANY */}
+      {/* ─── VAT / Company line ──────────────────────────────────────── */}
       <div
         data-testid="footer-vat-id"
         style={{
-          position: 'absolute', top: 1041.601, left: 16, right: 16,
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          fontWeight: 500, fontSize: 10, lineHeight: '14px', letterSpacing: '0.04em', color: '#5E5E5E',
+          padding: '8px 20px',
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          gap: 8,
+          fontSize: 10,
+          color: 'var(--text-muted, #7a8699)',
+          letterSpacing: '0.04em',
         }}
       >
         <span>VAT BG206637283</span>
@@ -332,40 +452,35 @@ export default function MobileFooter({ lang: langProp }) {
         <span>PM AUTO GROUP LTD</span>
       </div>
 
-      {/* 11 — WEBSITE CREDITS */}
+      {/* ─── Copyright + credits ─────────────────────────────────────── */}
       <div
-        data-testid="footer-website-credits"
-        style={{ position: 'absolute', top: 1136.06, left: 16, right: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}
+        data-testid="footer-copyright"
+        style={{
+          padding: '8px 20px 20px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 4,
+          color: 'var(--text-muted, #7a8699)',
+        }}
       >
+        <span style={{ fontSize: 11, letterSpacing: '0.04em' }}>
+          © {new Date().getFullYear()} DM AUTO · {langKey === 'ru' ? 'Все права защищены' : 'All rights reserved'}
+        </span>
         <a
           href="https://www.olhalazarieva.com"
           target="_blank"
           rel="noreferrer noopener"
           data-testid="footer-credit-design"
-          style={{ fontWeight: 500, fontSize: 12, lineHeight: '14px', letterSpacing: '0.04em', color: '#17202A', textDecoration: 'none', whiteSpace: 'nowrap', transition: 'color 150ms ease' }}
-          onMouseEnter={(e) => { e.currentTarget.style.color = '#162E51'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.color = '#FFFFFF'; }}
+          style={{
+            fontSize: 10,
+            color: 'var(--text-muted, #7a8699)',
+            textDecoration: 'none',
+            letterSpacing: '0.04em',
+          }}
         >
-          / Website design - O.la /
+          / Website design — O.la /
         </a>
-      </div>
-
-      {/* 12 — © COPYRIGHT */}
-      <div
-        data-testid="footer-copyright"
-        style={{ position: 'absolute', bottom: 19, left: 72, right: 72, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, color: '#17202A' }}
-      >
-        <img
-          src="/figma/ant-design-copyright-circle-outlined.svg"
-          alt=""
-          width={18}
-          height={18}
-          style={{ display: 'block' }}
-          aria-hidden="true"
-        />
-        <span style={{ fontWeight: 500, fontSize: 10, lineHeight: '14px', letterSpacing: '0.04em', color: '#17202A', whiteSpace: 'nowrap' }}>
-          {new Date().getFullYear()}. {t('mobileFooterCopyright') || 'All right reserved. DM AUTO'}
-        </span>
       </div>
     </footer>
   );

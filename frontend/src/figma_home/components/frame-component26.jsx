@@ -115,12 +115,7 @@ const FrameComponent26 = ({ className = "" }) => {
         loading="lazy"
         onError={(e) => {
           const el = e.currentTarget;
-          if (el && !el.dataset.fb) {
-            el.dataset.fb = "1";
-            el.src = "/figma/BiBi-logo-02-1.svg";
-          } else {
-            el.style.display = "none";
-          }
+          el.style.display = "none";
         }}
       />
 

@@ -113,12 +113,11 @@ export default function MobileMenu({
           href="/"
           aria-label="DM Auto"
           className="flex items-center"
-          style={{ width: 102, height: 34, paddingRight: '5.4px' }}
+          style={{ height: 34, paddingRight: '5.4px' }}
         >
           <img
-            src="/mobile/BiBi-logo-02-1.svg"
+            src="/figma/dm-auto-logo.png"
             alt="DM Auto"
-            width={97}
             height={34}
             style={{ height: 34, width: 'auto' }}
           />

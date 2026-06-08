@@ -8,6 +8,8 @@
   color: #0F1729;
   font-family: 'Mazzard', 'Inter', system-ui, sans-serif;
   min-height: 100vh;
+  overflow-x: hidden;
+  max-width: 100vw;
 }
 
 .bibi-c2-container {

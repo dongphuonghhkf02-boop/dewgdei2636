@@ -212,8 +212,10 @@
     aspect-ratio: 4 / 3;
     min-height: 0;
   }
-  .bibi-c2-page .bibi-c2-tile--size-tall .bibi-c2-tile__frame { aspect-ratio: 3 / 4; }
-  .bibi-c2-page .bibi-c2-tile--size-wide .bibi-c2-tile__frame { aspect-ratio: 16 / 9; }
+  /* MOBILE: force all gallery tiles to the same aspect-ratio so the
+     scroll-snap row is visually aligned (no mixed heights). */
+  .bibi-c2-page .bibi-c2-tile--size-tall .bibi-c2-tile__frame,
+  .bibi-c2-page .bibi-c2-tile--size-wide .bibi-c2-tile__frame { aspect-ratio: 4 / 3; }
   .bibi-c2-page .bibi-c2-tile__caption {
     font-size: 13px;
     padding: 0 2px;

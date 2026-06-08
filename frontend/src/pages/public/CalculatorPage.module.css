@@ -14,8 +14,10 @@
   color: #17202A;
   font-family: 'Mazzard H', var(--font-mazzard, system-ui, sans-serif);
   width: 100%;
+  max-width: 100vw;
   padding-bottom: 96px;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 .container {

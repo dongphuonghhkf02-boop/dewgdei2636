@@ -5,6 +5,7 @@ import { Car, Bike } from 'lucide-react';
 import { Clock, ArrowRight } from '@phosphor-icons/react';
 import MobileHeader from './MobileHeader';
 import MobileMenu from './MobileMenu';
+import MobileFooter from './MobileFooter';
 import ShareModal from '../../components/public/ShareModal';
 import { CAR_BRANDS, MODELS_BY_BRAND } from '../../data/cars';
 import { useGetInTouch } from '../../components/public/GetInTouchModal';
@@ -51,8 +52,8 @@ const FALLBACK_HERO = {
   ru: {
     eyebrow: 'Германия | Европа',
     title_line1: 'Из Германии.',
-    title_line2: 'К твоему',
-    title_line3: 'дверь.',
+    title_line2: 'К твоей',
+    title_line3: 'двери.',
     kpi1: '/ Mobile.de · BCA · Autobid',
     kpi2: '/ MILD логистика в ЕС',
     kpi3: '/ Прозрачные цены в евро',
@@ -1058,520 +1059,8 @@ export default function MobileHomePage() {
         </section>
       ) : null}
 
-      {/* ═════════ FOOTER ═════════
-           Per Figma DevMode: card 360 × 1207, black background.
-           Uses the SAME SVG iconography (viber/instagram/facebook/telegram/copyright)
-           and copy strings as the desktop Footer1 component
-           (see /app/frontend/src/figma_home/components/footer1.jsx).
-           Layout matches the mobile Figma frame exactly:
-             • Yellow #FEAE00 for primary values & icons
-             • White for section labels & nav links
-             • Muted gray for legal/copyright lines
-             • Outline yellow "Get in touch" button (transparent fill)
-       ═════════════════════════════════ */}
-      <footer
-        data-testid="mobile-footer"
-        style={{
-          position: 'relative',
-          width: '100%',
-          height: 1219,
-          background: '#F5F0E8',
-          color: '#17202A',
-          fontFamily: "'Mazzard', 'Mazzard H', system-ui, -apple-system, sans-serif",
-          overflow: 'hidden',
-        }}
-      >
-        {/* 1 — LOGO DM Auto — natural aspect 1060:206 (~5.15:1), height 43.7 (-5%) */}
-        <img
-          src="/figma/dm-auto-logo.png"
-          alt="DM Auto"
-          data-testid="footer-logo"
-          style={{
-            position: 'absolute',
-            left: 16,
-            top: 53,
-            height: 43.7,
-            width: 'auto',
-            objectFit: 'contain',
-          }}
-        />
-
-        {/* 2 — PHONE NUMBER block — centred horizontally
-              Label 12 H-Medium white, value 18 H-Medium yellow,
-              gap label → number = 16. TOP = 141 (per Figma DevMode:
-              card_height 1159 − 1018 distance-to-bottom = 141). */}
-        <div
-          data-testid="footer-phone-block"
-          style={{
-            position: 'absolute',
-            top: 141,
-            left: 0,
-            right: 0,
-            textAlign: 'center',
-          }}
-        >
-          <div
-            style={{
-              fontWeight: 500,
-              fontSize: 12,
-              lineHeight: '14px',
-              color: '#17202A',
-              letterSpacing: 0,
-            }}
-          >
-            {t.phoneNumber}
-          </div>
-          <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
-            {phones.map((p, i) => (
-              <a
-                key={i}
-                href={`tel:${p.replace(/\s+/g, '')}`}
-                data-testid={`footer-phone-${i}`}
-                style={{
-                  fontWeight: 500,
-                  fontSize: 18,
-                  lineHeight: '22px',
-                  color: '#162E51',
-                  textDecoration: 'none',
-                }}
-              >
-                {p}
-              </a>
-            ))}
-          </div>
-        </div>
-
-        {/* 3 — GET IN TOUCH — outline yellow button, 328 × 45,
-              top = phone block bottom (141+78=219) + 48 gap = 267.
-              Opens the shared GetInTouchModal (same as desktop footer1). */}
-        <button
-          type="button"
-          data-testid="footer-get-in-touch"
-          onClick={() => openGetInTouch()}
-          style={{
-            position: 'absolute',
-            top: 267,
-            left: 16,
-            right: 16,
-            width: 'auto',
-            height: 45,
-            background: 'transparent',
-            color: '#162E51',
-            border: '1px solid #FEAE00',
-            borderRadius: 4,
-            padding: '10px 32px',
-            boxSizing: 'border-box',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontFamily: "'Mazzard', 'Mazzard H', system-ui, -apple-system, sans-serif",
-            fontWeight: 500,
-            fontSize: 14,
-            lineHeight: '17px',
-            letterSpacing: '0.02em',
-            cursor: 'pointer',
-            transition: 'background 150ms ease, color 150ms ease',
-          }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = '#162E51'; e.currentTarget.style.color = '#F5F0E8'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#162E51'; }}
-        >
-          {t.getInTouch}
-        </button>
-
-        {/* 4 — ADDRESS — left 16, label 12 H-Medium white, value 18 H-Medium yellow.
-              Gap label → address = 16. Top 386.6 (back-derived from divider 567.6
-              with WH→divider gap 35, address→WH gap 18, address height ≈ 110). */}
-        <div
-          data-testid="footer-address-block"
-          style={{
-            position: 'absolute',
-            top: 386.6,
-            left: 16,
-            right: 16,
-          }}
-        >
-          <div
-            style={{
-              fontWeight: 500,
-              fontSize: 12,
-              lineHeight: '14px',
-              color: '#17202A',
-            }}
-          >
-            {t.address}
-          </div>
-          <div
-            style={{
-              marginTop: 16,
-              fontWeight: 500,
-              fontSize: 18,
-              lineHeight: '24px',
-              color: '#162E51',
-            }}
-          >
-            {addresses.map((a, i) => (
-              <div key={i} style={{ marginTop: i === 0 ? 0 : 8 }}>{a}</div>
-            ))}
-          </div>
-        </div>
-
-        {/* 5 — WORKING HOURS — single line with parentheses, gray #949494,
-              H-Medium 14. Address→WH gap = 18 → WH top = 514.6.
-              WH bottom = 532.6. */}
-        <div
-          data-testid="footer-working-hours"
-          style={{
-            position: 'absolute',
-            top: 514.6,
-            left: 16,
-            right: 16,
-            fontWeight: 500,
-            fontSize: 14,
-            lineHeight: '18px',
-            color: '#949494',
-          }}
-        >
-          ( {t.workingHours}: {(lang === 'ru'
-              ? siteInfo?.footer?.contacts?.working_hours_ru
-              : siteInfo?.footer?.contacts?.working_hours)
-              || siteInfo?.footer?.contacts?.working_hours
-              || t.workingHoursDefault} )
-        </div>
-
-        {/* 5b — REGISTRATION ADDRESS — gray #949494, H-Medium 14, 2 logical
-              lines (label + value). Symmetric vertical gap (~10 px) to the
-              working hours above and to the divider below. */}
-        <div
-          data-testid="footer-registration-address"
-          style={{
-            position: 'absolute',
-            top: 542.6,
-            left: 16,
-            right: 16,
-            fontWeight: 500,
-            fontSize: 14,
-            lineHeight: '18px',
-            color: '#949494',
-          }}
-        >
-          <div>{t.registrationAddress}</div>
-          <div>
-            {(lang === 'ru'
-              ? siteInfo?.footer?.contacts?.registration_address_ru
-              : siteInfo?.footer?.contacts?.registration_address)
-              || siteInfo?.footer?.contacts?.registration_address
-              || t.registrationAddressDefault}
-          </div>
-        </div>
-
-        {/* 6 — DIVIDER — gray line. Shifted +60 from original 567.6 to make
-              room for the registration-address block introduced above. */}
-        <div
-          aria-hidden
-          style={{
-            position: 'absolute',
-            left: 16,
-            right: 16,
-            top: 627.6,
-            height: 1,
-            background: '#D8D0C6',
-          }}
-        />
-
-        {/* 7a — JOIN OUR GROUP — left 16, top 592.6 (sits below divider).
-              Text 12 H-Medium white, gap 14 to Viber icon 42×42. */}
-        <div
-          data-testid="footer-join-our-group"
-          style={{
-            position: 'absolute',
-            top: 652.6,
-            left: 16,
-            maxWidth: 196,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 14,
-            alignItems: 'flex-start',
-          }}
-        >
-          <span
-            style={{
-              fontWeight: 500,
-              fontSize: 12,
-              lineHeight: '15px',
-              color: '#17202A',
-              letterSpacing: 0,
-            }}
-          >
-            {viberLabel}
-          </span>
-          <a
-            href={telegramUrl}
-            target="_blank"
-            rel="noreferrer noopener"
-            aria-label="Telegram channel"
-            data-testid="footer-telegram-community-link"
-            style={{ display: 'inline-flex' }}
-          >
-            <img
-              src="/figma/ic-round-telegram.svg"
-              alt=""
-              width={42}
-              height={42}
-              style={{ display: 'block' }}
-            />
-          </a>
-        </div>
-
-        {/* 7b — SOCIAL MEDIA — same level (top 592.6), right 16.
-              Label 12 H-Medium white, aligned LEFT (visually under Instagram).
-              Gap 32 to icon row. Icons 32×32, gap 22 between. */}
-        <div
-          data-testid="footer-social-media"
-          style={{
-            position: 'absolute',
-            top: 652.6,
-            right: 16,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'flex-start',
-          }}
-        >
-          <span
-            style={{
-              fontWeight: 500,
-              fontSize: 12,
-              lineHeight: '14px',
-              color: '#17202A',
-              letterSpacing: 0,
-            }}
-          >
-            {t.socialMedia}
-          </span>
-          <div style={{ marginTop: 32, display: 'flex', alignItems: 'center', gap: 22 }}>
-            <a
-              href={socials?.instagram?.url || '#'}
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label="Instagram"
-              data-testid="footer-social-instagram"
-              style={{ display: 'inline-flex' }}
-            >
-              <img src="/figma/ri-instagram-line.svg" alt="" width={32} height={32} style={{ display: 'block' }} />
-            </a>
-            <a
-              href={socials?.facebook?.url || '#'}
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label="Facebook"
-              data-testid="footer-social-facebook"
-              style={{ display: 'inline-flex' }}
-            >
-              <img src="/figma/ic-twotone-facebook.svg" alt="" width={32} height={32} style={{ display: 'block' }} />
-            </a>
-            <a
-              href={socials?.telegram?.url || '#'}
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label="Telegram"
-              data-testid="footer-social-telegram"
-              style={{ display: 'inline-flex' }}
-            >
-              <img src="/figma/ic-round-telegram.svg" alt="" width={32} height={32} style={{ display: 'block' }} />
-            </a>
-          </div>
-        </div>
-
-        {/* 8 — NAV (Catalog / Calculator / About Us / Blog) — top 732.6,
-              left/right 41, items H-Regular 16, white, gap 24, centred. */}
-        <nav
-          data-testid="footer-nav"
-          style={{
-            position: 'absolute',
-            top: 792.6,
-            left: 41,
-            right: 41,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 24,
-            alignItems: 'center',
-          }}
-        >
-          {[
-            { label: t.navCalculator, href: '/calculator' },
-            { label: t.navAboutUs,    href: '/about' },
-            { label: t.navBlog,       href: '/blog' },
-          ].map((it) => (
-            <a
-              key={it.label}
-              href={it.href}
-              data-testid={`footer-nav-${it.label.toLowerCase().replace(' ', '-')}`}
-              style={{
-                fontWeight: 400,
-                fontSize: 16,
-                lineHeight: '20px',
-                letterSpacing: '0.04em',
-                color: '#17202A',
-                textDecoration: 'none',
-                transition: 'color 150ms ease',
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = '#162E51'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = '#17202A'; }}
-            >
-              {it.label}
-            </a>
-          ))}
-        </nav>
-
-        {/* 9 — LEGAL ROW (Conditions / Privacy Policy / Cookies) — top 946.48,
-              left/right 16, 12 H-Medium white, justify between.
-              Opens the shared PolicyModal (same as desktop footer1). */}
-        <div
-          data-testid="footer-legal-row"
-          style={{
-            position: 'absolute',
-            top: 1006.48,
-            left: 16,
-            right: 16,
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          {[
-            { label: t.legalConditions, key: 'conditions' },
-            { label: t.legalPrivacy,    key: 'privacy' },
-            { label: t.legalCookies,    key: 'cookies' },
-          ].map((it) => (
-            <button
-              key={it.key}
-              type="button"
-              data-testid={`footer-policy-${it.key}`}
-              onClick={() => openPolicy(it.key)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                padding: 0,
-                margin: 0,
-                cursor: 'pointer',
-                fontFamily: "'Mazzard', 'Mazzard H', system-ui, -apple-system, sans-serif",
-                fontWeight: 500,
-                fontSize: lang === 'ru' ? 11 : 12,        /* BG "ПОЛИТИКА ЗА ПОВЕРИТЕЛНОСТ" is ~25% wider — drop one step so 3 pills fit the 328 px row */
-                lineHeight: '14px',
-                letterSpacing: lang === 'ru' ? '0.02em' : '0.04em',
-                color: '#17202A',
-                textDecoration: 'none',
-                whiteSpace: 'nowrap',
-                transition: 'color 150ms ease',
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = '#162E51'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = '#17202A'; }}
-            >
-              {it.label}
-            </button>
-          ))}
-        </div>
-
-        {/* 10 — VAT / ID / COMPANY — top 981.601, left/right 16,
-              10 H-Medium muted gray #5E5E5E, 3 columns justify-between. */}
-        <div
-          data-testid="footer-vat-id"
-          style={{
-            position: 'absolute',
-            top: 1041.601,
-            left: 16,
-            right: 16,
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            fontWeight: 500,
-            fontSize: 10,
-            lineHeight: '14px',
-            letterSpacing: '0.04em',
-            color: '#5E5E5E',
-          }}
-        >
-          <span>VAT BG206637283</span>
-          <span>ID 206637283</span>
-          <span>PM AUTO GROUP LTD</span>
-        </div>
-
-        {/* 11 — WEBSITE CREDITS — top 1076.06.
-              Two centred links: "/ Website design - O.la /" + "/ Website made with Eva-X /"
-              both H-Medium 12, white, with hover to yellow.
-              Same destinations as desktop footer1. */}
-        <div
-          data-testid="footer-website-credits"
-          style={{
-            position: 'absolute',
-            top: 1136.06,
-            left: 16,
-            right: 16,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 4,
-          }}
-        >
-          <a
-            href="https://www.olhalazarieva.com"
-            target="_blank"
-            rel="noreferrer noopener"
-            data-testid="footer-credit-design"
-            style={{
-              fontWeight: 500,
-              fontSize: 12,
-              lineHeight: '14px',
-              letterSpacing: '0.04em',
-              color: '#17202A',
-              textDecoration: 'none',
-              whiteSpace: 'nowrap',
-              transition: 'color 150ms ease',
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = '#162E51'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = '#17202A'; }}
-          >
-            / {t.websiteDesignBy} /
-          </a>
-        </div>
-
-        {/* 12 — © ALL RIGHT RESERVED — bottom 19, left/right 72.
-              Copyright SVG 18×18 + gap 7 + H-Medium 10 WHITE text. */}
-        <div
-          data-testid="footer-copyright"
-          style={{
-            position: 'absolute',
-            bottom: 19,
-            left: 72,
-            right: 72,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 7,
-            color: '#17202A',
-          }}
-        >
-          <img
-            src="/figma/ant-design-copyright-circle-outlined.svg"
-            alt=""
-            width={18}
-            height={18}
-            style={{ display: 'block' }}
-            aria-hidden="true"
-          />
-          <span
-            style={{
-              fontWeight: 500,
-              fontSize: 10,
-              lineHeight: '14px',
-              letterSpacing: '0.04em',
-              color: '#17202A',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {new Date().getFullYear()}. {t.allRightReserved}
-          </span>
-        </div>
-      </footer>
+      {/* ═════════ FOOTER — shared MobileFooter component ═════════ */}
+      <MobileFooter />
     </div>
   );
 }
@@ -2795,10 +2284,10 @@ function MobileCarSearch({
   const fieldStyleBase = {
     width: '100%',
     height: 48,
-    background: '#F5F0E8',
-    border: '1px solid #2a2a28',
-    borderRadius: 6,
-    color: '#fff',
+    background: '#FFFFFF',
+    border: '1px solid #D8D0C6',
+    borderRadius: 8,
+    color: '#162E51',
     fontFamily: FONT,
     fontSize: 14,
     padding: '0 14px',
@@ -2833,7 +2322,7 @@ function MobileCarSearch({
         </h3>
 
         {/* BRAND */}
-        <label style={{ display: 'block', color: '#fff', fontFamily: FONT, fontSize: 14, fontWeight: 500, marginBottom: 8 }}>
+        <label style={{ display: 'block', color: '#162E51', fontFamily: FONT, fontSize: 13, fontWeight: 600, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
           {t?.brand || 'Brand'}
         </label>
         <div style={{ position: 'relative', marginBottom: 16 }}>
@@ -2843,7 +2332,7 @@ function MobileCarSearch({
             onClick={() => setOpenWhich(openWhich === 'brand' ? null : 'brand')}
             style={{ ...fieldStyleBase, borderColor: openWhich === 'brand' ? '#162E51' : '#D8D0C6' }}
           >
-            <span style={{ color: filterBrand ? '#fff' : '#7a7a78' }}>{filterBrand || (t?.allBrands || 'All brands')}</span>
+            <span style={{ color: filterBrand ? '#162E51' : '#7a8699' }}>{filterBrand || (t?.allBrands || 'All brands')}</span>
             <Caret open={openWhich === 'brand'} />
           </button>
 
@@ -2852,14 +2341,15 @@ function MobileCarSearch({
               data-testid="mobile-brand-panel"
               style={{
                 position: 'absolute', top: 'calc(100% + 6px)', left: 0, right: 0,
-                background: '#0a0a0a', border: '1px solid #FEAE00', borderRadius: 6,
+                background: '#FFFFFF', border: '1px solid #162E51', borderRadius: 8,
                 zIndex: 60, maxHeight: 280, display: 'flex', flexDirection: 'column', overflow: 'hidden',
+                boxShadow: '0 12px 32px rgba(15, 30, 55, 0.18)',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderBottom: '1px solid #2a2a28' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderBottom: '1px solid #E6DED4' }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" stroke="#7a7a78" strokeWidth="1.6" />
-                  <path d="M20 20l-3.5-3.5" stroke="#7a7a78" strokeWidth="1.6" strokeLinecap="round" />
+                  <circle cx="11" cy="11" r="7" stroke="#7a8699" strokeWidth="1.6" />
+                  <path d="M20 20l-3.5-3.5" stroke="#7a8699" strokeWidth="1.6" strokeLinecap="round" />
                 </svg>
                 <input
                   data-testid="mobile-brand-search"
@@ -2867,7 +2357,7 @@ function MobileCarSearch({
                   value={brandQuery}
                   onChange={(e) => setBrandQuery(e.target.value)}
                   placeholder={t?.searchBrand || 'Search brand...'}
-                  style={{ flex: 1, background: 'transparent', border: 'none', outline: 'none', color: '#fff', fontFamily: FONT, fontSize: 16 /* >=16px prevents iOS auto-zoom */ }}
+                  style={{ flex: 1, background: 'transparent', border: 'none', outline: 'none', color: '#162E51', fontFamily: FONT, fontSize: 16 /* >=16px prevents iOS auto-zoom */ }}
                 />
               </div>
               <div style={{ overflowY: 'auto', maxHeight: 230 }}>
@@ -2877,13 +2367,13 @@ function MobileCarSearch({
                     type="button"
                     onClick={() => pickBrand(b)}
                     data-testid={`mobile-brand-option-${b}`}
-                    style={{ display: 'block', width: '100%', textAlign: 'left', padding: '12px 16px', background: 'transparent', border: 'none', color: '#fff', fontFamily: FONT, fontSize: 14, cursor: 'pointer' }}
+                    style={{ display: 'block', width: '100%', textAlign: 'left', padding: '12px 16px', background: 'transparent', border: 'none', color: '#162E51', fontFamily: FONT, fontSize: 14, cursor: 'pointer' }}
                   >
                     {b}
                   </button>
                 ))}
                 {brandOptions.length === 1 && (
-                  <div style={{ padding: '12px 16px', color: '#7a7a78', fontFamily: FONT, fontSize: 13 }}>{t?.noBrandsFound || 'No brands found'}</div>
+                  <div style={{ padding: '12px 16px', color: '#7a8699', fontFamily: FONT, fontSize: 13 }}>{t?.noBrandsFound || 'No brands found'}</div>
                 )}
               </div>
             </div>
@@ -2891,7 +2381,7 @@ function MobileCarSearch({
         </div>
 
         {/* MODEL (locked until brand selected) */}
-        <label style={{ display: 'block', color: filterBrand ? '#fff' : '#5a5a58', fontFamily: FONT, fontSize: 14, fontWeight: 500, marginBottom: 8 }}>
+        <label style={{ display: 'block', color: filterBrand ? '#162E51' : '#7a8699', fontFamily: FONT, fontSize: 13, fontWeight: 600, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
           {t?.model || 'Model'}
         </label>
         <div style={{ position: 'relative', marginBottom: 16 }}>
@@ -2907,7 +2397,7 @@ function MobileCarSearch({
               borderColor: openWhich === 'model' ? '#162E51' : '#D8D0C6',
             }}
           >
-            <span style={{ color: filterModel ? '#fff' : '#7a7a78' }}>{filterModel || (t?.allModels || 'All models')}</span>
+            <span style={{ color: filterModel ? '#162E51' : '#7a8699' }}>{filterModel || (t?.allModels || 'All models')}</span>
             <Caret open={openWhich === 'model'} />
           </button>
 
@@ -2916,8 +2406,9 @@ function MobileCarSearch({
               data-testid="mobile-model-panel"
               style={{
                 position: 'absolute', top: 'calc(100% + 6px)', left: 0, right: 0,
-                background: '#0a0a0a', border: '1px solid #FEAE00', borderRadius: 6,
+                background: '#FFFFFF', border: '1px solid #162E51', borderRadius: 8,
                 zIndex: 60, maxHeight: 260, overflowY: 'auto',
+                boxShadow: '0 12px 32px rgba(15, 30, 55, 0.18)',
               }}
             >
               {modelOptions.map((m) => (
@@ -2926,7 +2417,7 @@ function MobileCarSearch({
                   type="button"
                   onClick={() => pickModel(m)}
                   data-testid={`mobile-model-option-${m}`}
-                  style={{ display: 'block', width: '100%', textAlign: 'left', padding: '12px 16px', background: 'transparent', border: 'none', color: '#fff', fontFamily: FONT, fontSize: 14, cursor: 'pointer' }}
+                  style={{ display: 'block', width: '100%', textAlign: 'left', padding: '12px 16px', background: 'transparent', border: 'none', color: '#162E51', fontFamily: FONT, fontSize: 14, cursor: 'pointer' }}
                 >
                   {m}
                 </button>
@@ -2936,11 +2427,11 @@ function MobileCarSearch({
         </div>
 
         {/* YEAR FROM */}
-        <label style={{ display: 'block', color: '#fff', fontFamily: FONT, fontSize: 14, fontWeight: 500, marginBottom: 8 }}>{t?.year || 'Year'}</label>
+        <label style={{ display: 'block', color: '#162E51', fontFamily: FONT, fontSize: 13, fontWeight: 600, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{t?.year || 'Year'}</label>
         <YearSelect value={yearFrom} onChange={setYearFrom} placeholder={t?.fromShort || 'From'} years={YEARS} testid="mobile-year-from" />
 
         {/* YEAR TO */}
-        <label style={{ display: 'block', color: '#fff', fontFamily: FONT, fontSize: 14, fontWeight: 500, marginBottom: 8, marginTop: 16 }}>{t?.year || 'Year'}</label>
+        <label style={{ display: 'block', color: '#162E51', fontFamily: FONT, fontSize: 13, fontWeight: 600, marginBottom: 8, marginTop: 16, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{t?.year || 'Year'}</label>
         <YearSelect value={yearTo} onChange={setYearTo} placeholder={t?.toShort || 'To'} years={YEARS} testid="mobile-year-to" />
 
         {/* FIND A CAR */}
@@ -2949,10 +2440,11 @@ function MobileCarSearch({
           onClick={onFindCar}
           data-testid="mobile-find-car"
           style={{
-            display: 'block', width: '100%', height: 45, marginTop: 28,
-            background: '#162E51', color: '#F5F0E8', border: 'none', borderRadius: 4,
-            fontFamily: FONT, fontWeight: 600, fontSize: 14, letterSpacing: '0.06em',
+            display: 'block', width: '100%', height: 52, marginTop: 28,
+            background: '#FEAE00', color: '#0c1d3d', border: 'none', borderRadius: 8,
+            fontFamily: FONT, fontWeight: 700, fontSize: 14, letterSpacing: '0.10em',
             textTransform: 'uppercase', cursor: 'pointer',
+            boxShadow: '0 8px 24px rgba(254, 174, 0, 0.30)',
           }}
         >
           {t?.findCar || 'Find a car'}
@@ -2966,7 +2458,7 @@ function Caret({ open }) {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"
          style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 150ms' }}>
-      <path d="M6 9l6 6 6-6" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6 9l6 6 6-6" stroke="#162E51" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -2980,8 +2472,8 @@ function YearSelect({ value, onChange, placeholder, years, testid }) {
         value={value || ''}
         onChange={(e) => onChange(e.target.value)}
         style={{
-          width: '100%', height: 48, background: '#F5F0E8', border: '1px solid #2a2a28',
-          borderRadius: 6, color: value ? '#fff' : '#7a7a78',
+          width: '100%', height: 48, background: '#FFFFFF', border: '1px solid #D8D0C6',
+          borderRadius: 8, color: value ? '#162E51' : '#7a8699',
           fontFamily: FONT, fontSize: 16 /* >=16px prevents iOS auto-zoom on select */, padding: '0 36px 0 14px',
           appearance: 'none', WebkitAppearance: 'none', MozAppearance: 'none',
           cursor: 'pointer', boxSizing: 'border-box',
@@ -6162,12 +5654,7 @@ function MobileWhyPayLess() {
         loading="lazy"
         onError={(e) => {
           const el = e.currentTarget;
-          if (el && !el.dataset.fb) {
-            el.dataset.fb = '1';
-            el.src = '/figma/BiBi-logo-02-1.svg';
-          } else {
-            el.style.display = 'none';
-          }
+          el.style.display = 'none';
         }}
         style={{
           position: 'absolute',
