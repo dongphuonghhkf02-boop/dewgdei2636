@@ -1,0 +1,26 @@
+[
+  {
+    "content": "Copy repo files from /tmp/project_repo into /app (preserve .env files)",
+    "status": "completed"
+  },
+  {
+    "content": "Install backend Python dependencies from requirements.txt",
+    "status": "completed"
+  },
+  {
+    "content": "Install frontend dependencies via yarn",
+    "status": "completed"
+  },
+  {
+    "content": "Restart supervisor services (backend + frontend)",
+    "status": "completed"
+  },
+  {
+    "content": "Verify backend and frontend are running (logs + API health)",
+    "status": "completed"
+  },
+  {
+    "content": "Verify the preview URL loads the application",
+    "status": "completed"
+  }
+]
