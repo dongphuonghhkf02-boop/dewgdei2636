@@ -47,7 +47,7 @@ const GoogleBadge = ({ rating, count }) => (
           ))}
         </div>
       </div>
-      <div className="text-[11px] text-[var(--text-muted)] uppercase tracking-wider" data-testid="google-count">{count} Google reviews</div>
+      <div className="text-[11px] text-[var(--text-muted)] uppercase tracking-wider" data-testid="google-count">{count} verified reviews</div>
     </div>
   </div>
 );

@@ -1,7 +1,7 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import HaveAQuestionBlock from './HaveAQuestionBlock';
+import { useGetInTouch } from './GetInTouchModal';
 
 /**
  * HowWeWorkBlock — variant of the reference design.
@@ -47,6 +47,7 @@ const Bracket = ({ children }) => (
 );
 
 export default function HowWeWorkBlock() {
+  const { open: openGetInTouch } = useGetInTouch();
   return (
     <section className="bg-[var(--bg-base)] py-24" data-testid="how-we-work-section">
       <div className="max-w-[1920px] mx-auto px-6 lg:px-[100px]">
@@ -126,8 +127,9 @@ export default function HowWeWorkBlock() {
                 </p>
 
                 {/* CTA — variant: outlined on amber card, solid on dark cards */}
-                <Link
-                  to="/contacts"
+                <button
+                  type="button"
+                  onClick={() => openGetInTouch({ source: `plan-${p.key}` })}
                   className={
                     isAmber
                       ? 'w-full h-[52px] inline-flex items-center justify-center gap-2 rounded bg-[var(--bg-base)] text-[var(--accent-brand)] font-semibold uppercase text-[13px] tracking-wider hover:bg-[var(--bg-elevated)] transition-colors'
@@ -137,7 +139,7 @@ export default function HowWeWorkBlock() {
                 >
                   More details
                   <ArrowRight size={14} />
-                </Link>
+                </button>
               </div>
             );
           })}

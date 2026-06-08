@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router-dom";
 import {
   ShieldCheck,
   Search,
@@ -16,6 +15,7 @@ import { useLang } from "../../i18n";
 import BUTTON1 from "./b-u-t-t-o-n1";
 import AnimatedHeading from "../../components/AnimatedHeading";
 import useInView from "../../components/useInView";
+import { useGetInTouch } from "../../components/public/GetInTouchModal";
 import styles from "./frame-component25.module.css";
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -173,7 +173,7 @@ const ICONS = [
 const FrameComponent25 = ({ className = "" }) => {
   const { lang } = useLang();
   const t = lang === "ru" ? T.ru : T.en;
-  const navigate = useNavigate();
+  const { open: openGetInTouch } = useGetInTouch();
   const [gridRef, gridInView] = useInView();
   const [featuredRef, featuredInView] = useInView();
 
@@ -292,7 +292,7 @@ const FrameComponent25 = ({ className = "" }) => {
             bUTTONAlignSelf="unset"
             cONTACTUSColor="#feae00"
             cONTACTUSTextTransform="uppercase"
-            onClick={() => navigate("/catalog")}
+            onClick={() => openGetInTouch({ source: 'our-services' })}
           />
         </div>
       </div>

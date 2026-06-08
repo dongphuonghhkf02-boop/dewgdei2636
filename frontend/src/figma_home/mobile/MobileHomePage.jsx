@@ -179,7 +179,7 @@ const I18N = {
     ourClientsSay: 'Our clients say',
     whatCustomersSay: 'What customers say',
     whenTheyWorkWithUs: 'when they work with us',
-    googleReviews: 'Google reviews',
+    googleReviews: 'verified reviews',
     websiteDesignBy: 'Website design - O.la',
     websiteMadeWith: 'Website made with Eva-X',
   },
@@ -274,7 +274,7 @@ const I18N = {
     ourClientsSay: 'Что говорят наши клиенты',
     whatCustomersSay: 'Что говорят клиенты',
     whenTheyWorkWithUs: 'когда они работают с нами',
-    googleReviews: 'Обзор Google',
+    googleReviews: 'проверенных отзывов',
     websiteDesignBy: 'Дизайн сайта - О.ла',
     websiteMadeWith: 'Сайт создан с помощью Eva-X.',
   },
@@ -5786,12 +5786,23 @@ function MobileOurClientsSay({ reviews, googleRating, googleReviewsCount, active
           gap: 12,
         }}
       >
-        <img
-          src="/figma/google-logo.svg"
-          alt="Google"
-          style={{ height: 26, width: 'auto', display: 'block' }}
-          onError={(e) => { e.currentTarget.style.display = 'none'; }}
-        />
+        <span
+          aria-hidden="true"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 32,
+            height: 32,
+            borderRadius: 10,
+            background: 'rgba(254, 174, 0, 0.16)',
+            color: '#feae00',
+            fontSize: 18,
+            fontWeight: 800,
+          }}
+        >
+          ★
+        </span>
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -5820,10 +5831,7 @@ function MobileOurClientsSay({ reviews, googleRating, googleReviewsCount, active
               <OurClientsStar /><OurClientsStar /><OurClientsStar /><OurClientsStar /><OurClientsStar />
             </span>
           </div>
-          <a
-            href="https://g.page/r/dmauto/review"
-            target="_blank"
-            rel="noopener noreferrer"
+          <span
             data-testid="mobile-our-clients-say-reviews-link"
             style={{
               fontFamily: FONT,
@@ -5831,12 +5839,10 @@ function MobileOurClientsSay({ reviews, googleRating, googleReviewsCount, active
               fontSize: 12,
               lineHeight: '14px',
               color: '#17202A',
-              textDecoration: 'underline',
-              textUnderlineOffset: '2px',
             }}
           >
-            {googleReviewsCount ?? 31} {t?.googleReviews || 'Google reviews'}
-          </a>
+            {googleReviewsCount ?? 31} {t?.googleReviews || 'verified reviews'}
+          </span>
         </div>
       </div>
 

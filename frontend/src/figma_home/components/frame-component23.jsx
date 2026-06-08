@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
 import { useLang } from "../../i18n";
 import { useTiltParallax } from "../../components/useTiltParallax";
 import AnimatedHeading from "../../components/AnimatedHeading";
 import useInView from "../../components/useInView";
+import { useGetInTouch } from "../../components/public/GetInTouchModal";
 import styles from "./frame-component23.module.css";
 
 /**
@@ -125,6 +125,7 @@ const T = {
 const FrameComponent23 = ({ className = "" }) => {
   const { lang } = useLang();
   const t = lang === "ru" ? T.ru : T.en;
+  const { open: openGetInTouch } = useGetInTouch();
   const cardsRef = useRef(null);
   useTiltParallax(cardsRef, {
     cardsSelector: ":scope > article",
@@ -274,9 +275,9 @@ const FrameComponent23 = ({ className = "" }) => {
               <p className={styles.questionSubtitle}>{t.bottomSubtitle}</p>
 
               <div className={styles.questionRow}>
-                <Link to="/contacts#reach-out" className={styles.questionCta} data-testid="three-ways-consult">
+                <button type="button" onClick={() => openGetInTouch({ source: 'have-a-question' })} className={styles.questionCta} data-testid="three-ways-consult">
                   {t.bottomCta}
-                </Link>
+                </button>
                 <div className={styles.questionPhones}>
                   <a href="tel:+359875313158" className={styles.questionPhone}>+359 875 313 158</a>
                   <span className={styles.questionPhoneSep} aria-hidden="true">·</span>

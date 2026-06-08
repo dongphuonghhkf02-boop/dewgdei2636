@@ -123,6 +123,7 @@ const ReviewsArea1 = ({ className = "" }) => {
   const trackRef = useRef(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [cfg, setCfg] = useState(FALLBACK_CFG);
+  const [avitoUrl, setAvitoUrl] = useState("");
   const { lang: ctxLang } = useLang();
   const lang = ctxLang === "ru" ? "ru" : "en";
 
@@ -140,7 +141,13 @@ const ReviewsArea1 = ({ className = "" }) => {
       try {
         const r = await axios.get(`${API_URL}/api/site-info`);
         if (cancelled) return;
-        const reviews = r?.data?.reviews;
+        const data = r?.data || {};
+        // Pull Avito social url for the public "reviews on Avito" CTA
+        const socials = data?.socials || {};
+        const avito = socials?.avito;
+        const avitoLink = (avito && (avito.url || avito.link)) || "";
+        if (avitoLink) setAvitoUrl(avitoLink);
+        const reviews = data?.reviews;
         if (reviews && typeof reviews === "object") {
           setCfg((prev) => {
             // Strip Google-owned keys if live feed already applied them.
@@ -413,20 +420,38 @@ const ReviewsArea1 = ({ className = "" }) => {
               (eyebrow + heading) and the credentials (Google + plate). */}
           <span className={styles.divider} aria-hidden="true" />
 
-          {/* Google card — corner ticks ONE diagonal only (TL + BR) */}
-          <div className={styles.googleCard} data-testid="google-card">
+          {/* Verified Reviews card — replaces previous Google branding per
+              product policy: we no longer redirect public visitors to
+              Google Maps and do not expose the Google logo on the public
+              surface. Rating + count are still surfaced (sourced from
+              moderation queue / Google sync), but neutrally labelled.
+              When the configured Avito profile URL is present we surface
+              a secondary CTA pointing at Avito reviews — our public
+              track record. */}
+          <div className={styles.googleCard} data-testid="reviews-card">
             <span className={`${styles.cornerTick} ${styles.cornerTL}`} aria-hidden="true" />
             <span className={`${styles.cornerTick} ${styles.cornerBR}`} aria-hidden="true" />
 
             <div className={styles.googleBlock}>
-              <img
+              <div
                 className={styles.googleLogo}
-                loading="lazy"
-                width={259}
-                height={87}
-                alt="Google"
-                src="/figma/image-34@2x.webp"
-              />
+                aria-hidden="true"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: 96,
+                  height: 96,
+                  borderRadius: 16,
+                  background: "rgba(254, 174, 0, 0.12)",
+                  color: "#feae00",
+                  fontWeight: 800,
+                  fontSize: 44,
+                  letterSpacing: "-0.02em",
+                }}
+              >
+                ★
+              </div>
               <div className={styles.googleMeta}>
                 <div className={styles.googleRatingRow}>
                   <span className={styles.googleScore}>
@@ -445,14 +470,35 @@ const ReviewsArea1 = ({ className = "" }) => {
                     ))}
                   </span>
                 </div>
-                {/* Non-redirecting label by policy: even when `google_reviews_url` is
-                    configured we render a plain <span>. The Google integration stays
-                    wired (admin can resync, see place_ids, etc.) but we don't send the
-                    public visitor to Google Maps — reviews on this surface are sourced
-                    from the admin moderation queue, not from Google directly. */}
                 <span className={styles.googleReviewsLink}>
-                  {cfg.google_reviews_count} {lang === "ru" ? "Обзор Google" : "Google reviews"}
+                  {cfg.google_reviews_count} {lang === "ru" ? "проверенных отзывов" : "verified reviews"}
                 </span>
+                {avitoUrl ? (
+                  <a
+                    href={avitoUrl}
+                    target="_blank"
+                    rel="nofollow noopener noreferrer"
+                    data-testid="reviews-avito-cta"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 8,
+                      marginTop: 10,
+                      padding: "8px 14px",
+                      borderRadius: 999,
+                      background: "#feae00",
+                      color: "#0c1d3d",
+                      fontWeight: 700,
+                      fontSize: 12,
+                      letterSpacing: "0.08em",
+                      textTransform: "uppercase",
+                      textDecoration: "none",
+                    }}
+                  >
+                    {lang === "ru" ? "Отзывы на Avito" : "Reviews on Avito"}
+                    <span aria-hidden="true">→</span>
+                  </a>
+                ) : null}
               </div>
             </div>
           </div>

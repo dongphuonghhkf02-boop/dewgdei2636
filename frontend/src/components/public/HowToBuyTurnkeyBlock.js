@@ -1,6 +1,6 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { ArrowRight, FileText, MessageSquare, Search, Ship, Car } from 'lucide-react';
+import { useGetInTouch } from './GetInTouchModal';
 
 // Partner brands per region (textual chips for a cleaner variant look)
 const PARTNERS = {
@@ -71,6 +71,7 @@ const RegionBlock = ({ label, partners, accent = false }) => (
 );
 
 export default function HowToBuyTurnkeyBlock() {
+  const { open: openGetInTouch } = useGetInTouch();
   return (
     <section
       className="relative bg-[var(--bg-base)] py-24 overflow-hidden"
@@ -162,14 +163,15 @@ export default function HowToBuyTurnkeyBlock() {
 
         {/* ===== CTA ROW ===== */}
         <div className="mt-20 flex flex-col md:flex-row items-center justify-center gap-6">
-          <Link
-            to="/contacts"
+          <button
+            type="button"
+            onClick={() => openGetInTouch({ source: 'how-to-buy' })}
             className="btn-amber h-[56px] px-14 text-[15px]"
             data-testid="turnkey-pick-up-cta"
           >
             Pick up a car
             <ArrowRight size={16} />
-          </Link>
+          </button>
 
           <a
             href="https://t.me/dmauto_official"

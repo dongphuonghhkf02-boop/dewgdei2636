@@ -19,8 +19,8 @@
  *   приподнятые карточки на --bg-elevated, скобочная типографика.
  */
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import axios from "axios";
+import { useGetInTouch } from "../../components/public/GetInTouchModal";
 import {
   Send,
   ClipboardCheck,
@@ -208,6 +208,7 @@ const TurnkeyBanner1 = ({ className = "" }) => {
   const [siteInfo, setSiteInfo] = useState(null);
   const { lang } = useLang();
   const t = lang === "ru" ? T.ru : T.en;
+  const { open: openGetInTouch } = useGetInTouch();
 
   useEffect(() => {
     let cancelled = false;
@@ -447,14 +448,15 @@ const TurnkeyBanner1 = ({ className = "" }) => {
                 {t.ctaSub}
               </p>
             </div>
-            <Link
-              to="/#deals-budget-filter"
+            <button
+              type="button"
+              onClick={() => openGetInTouch({ source: 'turnkey-banner' })}
               className="inline-flex items-center justify-center gap-2 h-[56px] px-8 rounded bg-white text-[var(--accent-brand)] font-semibold uppercase text-[13px] tracking-wider hover:bg-[var(--bg-base)] transition-colors whitespace-nowrap"
               data-testid="turnkey-cta-choose-car"
             >
               {t.ctaButton}
               <ArrowRight size={16} />
-            </Link>
+            </button>
           </div>
 
           {/* Messengers / Avito card — Telegram primary, WhatsApp + Avito side-links */}
